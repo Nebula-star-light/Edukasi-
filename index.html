@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<title>Games Edukasi Anak oleh: Nebula</title>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(135deg, #ffd6e8, #d6f0ff);
+  text-align: center;
+  transition: 0.5s;
+}
+
+h1 {
+  color: #444;
+  margin-top: 20px;
+}
+
+#gameBox {
+  background: #fff0f7;
+  padding: 25px;
+  width: 320px;
+  margin: auto;
+  border-radius: 20px;
+  box-shadow: 0 5px 12px rgba(0,0,0,0.2);
+}
+
+#question {
+  font-size: 28px;
+  margin: 20px 0;
+}
+
+input {
+  padding: 10px;
+  font-size: 18px;
+  width: 120px;
+  text-align: center;
+  border-radius: 10px;
+  border: 1px solid #ccc;
+}
+
+button {
+  margin-top: 10px;
+  padding: 10px 15px;
+  font-size: 16px;
+  border-radius: 12px;
+  border: none;
+  cursor: pointer;
+  background: #bde0fe;
+}
+
+button:hover {
+  background: #a2d2ff;
+}
+
+#info {
+  margin-top: 12px;
+  font-size: 18px;
+  min-height: 30px;
+}
+
+#status {
+  margin-top: 10px;
+  font-size: 16px;
+}
+
+/* tombol bantuan */
+#helpBtn {
+  position: fixed;
+  top: 15px;
+  right: 15px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #ffe066;
+  font-size: 20px;
+}
+
+/* kotak cara bermain */
+#helpBox {
+  display: none;
+  position: fixed;
+  top: 70px;
+  right: 15px;
+  background: white;
+  padding: 15px;
+  width: 250px;
+  border-radius: 15px;
+  box-shadow: 0 5px 10px rgba(0,0,0,0.3);
+  text-align: left;
+}
+
+/* MODE AKHIR */
+.final {
+  background: black !important;
+}
+
+.final #gameBox {
+  background: #300000;
+}
+
+.final #question {
+  color: red;
+}
+</style>
+</head>
+
+<body>
+
+<button id="helpBtn">?</button>
+
+<div id="helpBox">
+<b>📘 Cara Bermain</b><br><br>
+1️⃣ Jawab soal penjumlahan atau perkalian.<br>
+2️⃣ Ketik jawaban lalu tekan <b>Cek</b>.<br>
+3️⃣ Level 1–10 adalah mode normal ✨<br>
+4️⃣ 5 soal terakhir adalah mode ?!🔥<br>
+5️⃣ Jawaban benar dapat skor 🎉<br>
+</div>
+
+<h1>🎮 games edukasi anak oleh: Nebula 🎮</h1>
+
+<div id="gameBox">
+  <div id="question">?</div>
+  <input type="number" id="answer" placeholder="Jawaban">
+  <br>
+  <button onclick="cekJawaban()">Cek</button>
+
+  <div id="info"></div>
+  <div id="status">
+    ⭐ Score: <span id="score">0</span><br>
+    🧠 Level: <span id="level">1</span>
+  </div>
+</div>
+
+<!-- AUDIO -->
+<audio id="bgm" loop>
+  <source src="https://cdn.pixabay.com/audio/2022/10/18/audio_8c3f47c87d.mp3">
+</audio>
+
+<audio id="soundBenar">
+  <source src="https://cdn.pixabay.com/audio/2022/03/15/audio_5a73b6f3c0.mp3">
+</audio>
+
+<audio id="soundSalah">
+  <source src="https://cdn.pixabay.com/audio/2022/03/10/audio_3a9d7c1d7b.mp3">
+</audio>
+
+<script>
+let level = 1;
+let score = 0;
+let soalKe = 1;
+let jawabanBenar = 0;
+
+const qEl = document.getElementById("question");
+const aEl = document.getElementById("answer");
+const infoEl = document.getElementById("info");
+const scoreEl = document.getElementById("score");
+const levelEl = document.getElementById("level");
+
+const bgm = document.getElementById("bgm");
+const benar = document.getElementById("soundBenar");
+const salah = document.getElementById("soundSalah");
+
+bgm.volume = 0.4;
+bgm.play();
+
+function buatSoal() {
+  aEl.value = "";
+  infoEl.innerHTML = "";
+
+  // masuk mode akhir (5 soal terakhir)
+  if (soalKe > 10) {
+    document.body.classList.add("final");
+  }
+
+  let a = Math.floor(Math.random() * 10) + 1;
+  let b = Math.floor(Math.random() * 10) + 1;
+  let op = Math.random() < 0.5 ? "+" : "×";
+
+  jawabanBenar = (op === "+") ? a + b : a * b;
+  qEl.innerHTML = `${a} ${op} ${b} = ?`;
+}
+
+function cekJawaban() {
+  let jawab = parseInt(aEl.value);
+
+  if (jawab === jawabanBenar) {
+    benar.play();
+    score += 10;
+
+    if (soalKe <= 10) {
+      infoEl.innerHTML = "✨ BENAR! KAMU HEBAT!";
+    } else {
+      infoEl.innerHTML = "👿 BENAR! LANJUT!";
+    }
+
+    soalKe++;
+    level++;
+  } else {
+    salah.play();
+
+    if (soalKe <= 10) {
+      infoEl.innerHTML = "😓 SALAH! COBA LAGI";
+      return;
+    } else {
+      infoEl.innerHTML = "👹 SALAH! HATI-HATI!";
+      return;
+    }
+  }
+
+  scoreEl.textContent = score;
+  levelEl.textContent = level;
+
+  if (soalKe > 15) {
+    qEl.innerHTML = "🏆 GAME SELESAI!";
+    infoEl.innerHTML = "🎉 KAMU LUAR BIASA!";
+    bgm.pause();
+    return;
+  }
+
+  setTimeout(buatSoal, 1000);
+}
+
+document.getElementById("helpBtn").onclick = () => {
+  let box = document.getElementById("helpBox");
+  box.style.display = box.style.display === "block" ? "none" : "block";
+};
+
+buatSoal();
+</script>
+
+</body>
+</html>
